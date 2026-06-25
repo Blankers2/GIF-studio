@@ -1,0 +1,27 @@
+{
+  "name": "gif-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "브라우저에서 동작하는 GIF/WebP 분할 + GIF 병합 통합 도구",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "gifenc": "^1.0.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.5",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.5",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

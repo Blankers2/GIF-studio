@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# logs
+npm-debug.log*
+*.log
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# 기존 Python 도구의 샘플 입출력 데이터 (배포 대상 아님)
+input/
+output/
+GIF_MERGE_v2_input/
+GIF_MERGE_v2_output/
+*.gif

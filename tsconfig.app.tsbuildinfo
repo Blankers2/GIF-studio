@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/cutterpanel.tsx","./src/components/folderpicker.tsx","./src/components/mergepanel.tsx","./src/components/ui.tsx","./src/lib/filesystem.ts","./src/lib/gifworker.ts","./src/lib/types.ts","./src/types/globals.d.ts","./src/workers/gif.worker.ts"],"version":"5.9.3"}
