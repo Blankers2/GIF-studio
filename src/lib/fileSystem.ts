@@ -9,11 +9,12 @@ async function readDirHandle(handle: FileSystemDirectoryHandle, relBase = ''): P
   const dir: VDir = { name: handle.name, files: [], subdirs: [] }
   for await (const entry of handle.values()) {
     if (entry.kind === 'file') {
-      const file = await (entry as FileSystemFileHandle).getFile()
+      const fileHandle = entry as FileSystemFileHandle
       dir.files.push({
         name: entry.name,
         relPath: relBase ? `${relBase}/${entry.name}` : entry.name,
-        file,
+        // 지연 로딩: 실제 처리 시점에만 디스크에서 읽는다
+        getFile: () => fileHandle.getFile(),
       })
     } else {
       const childBase = relBase ? `${relBase}/${entry.name}` : entry.name
@@ -60,7 +61,7 @@ export function buildTreeFromFileList(files: FileList | File[]): VDir | null {
     cur.files.push({
       name: fileName,
       relPath: inner.length ? `${inner.join('/')}/${fileName}` : fileName,
-      file,
+      getFile: () => Promise.resolve(file),
     })
   }
   sortDir(root)
@@ -96,7 +97,7 @@ async function readFsEntry(entry: FsEntry, base: string): Promise<VDir> {
     for (const child of batch) {
       const childBase = base ? `${base}/${child.name}` : child.name
       if (child.isFile) {
-        dir.files.push({ name: child.name, relPath: childBase, file: await entryToFile(child) })
+        dir.files.push({ name: child.name, relPath: childBase, getFile: () => entryToFile(child) })
       } else if (child.isDirectory) {
         dir.subdirs.push(await readFsEntry(child, childBase))
       }
@@ -129,7 +130,7 @@ export async function buildTreeFromDrop(items: DataTransferItemList): Promise<VD
     if (entry.isDirectory) {
       root.subdirs.push(await readFsEntry(entry, entry.name))
     } else if (entry.isFile) {
-      root.files.push({ name: entry.name, relPath: entry.name, file: await entryToFile(entry) })
+      root.files.push({ name: entry.name, relPath: entry.name, getFile: () => entryToFile(entry) })
     }
   }
   sortDir(root)

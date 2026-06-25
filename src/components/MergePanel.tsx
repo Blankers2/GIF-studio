@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getGifWorker } from '../lib/gifWorker'
 import { createFolderSink, createZipSink, supportsFSA, type OutputSink } from '../lib/fileSystem'
-import { IMAGE_EXTS, extOf, type LogEntry, type VDir } from '../lib/types'
+import { IMAGE_EXTS, extOf, readErrorMessage, type LogEntry, type VDir } from '../lib/types'
 import { FolderPicker } from './FolderPicker'
 import {
   GhostButton,
@@ -90,8 +90,12 @@ export function MergePanel() {
       }
 
       try {
-        const images = await Promise.all(frameFiles.map((f) => f.file.arrayBuffer()))
-        const sourceGif = sourceGifFile ? await sourceGifFile.file.arrayBuffer() : null
+        const images = await Promise.all(
+          frameFiles.map((f) => f.getFile().then((g) => g.arrayBuffer())),
+        )
+        const sourceGif = sourceGifFile
+          ? await sourceGifFile.getFile().then((g) => g.arrayBuffer())
+          : null
         const result = await worker.merge(images, sourceGif, DEFAULT_DURATION)
         await sink.writeFile(outName, result.gif)
         created++
@@ -104,7 +108,7 @@ export function MergePanel() {
           collectedPreviews.push({ url: URL.createObjectURL(result.gif), label: outName })
         }
       } catch (err) {
-        log('error', `${group.name}: ${err instanceof Error ? err.message : String(err)}`)
+        log('error', `${group.name}: ${readErrorMessage(err)}`)
       }
       setProgress({ done: i + 1, total: targetGroups.length })
     }

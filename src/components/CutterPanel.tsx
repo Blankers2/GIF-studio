@@ -6,7 +6,15 @@ import {
   supportsFSA,
   type OutputSink,
 } from '../lib/fileSystem'
-import { ANIM_EXTS, extOf, stemOf, type LogEntry, type VDir, type VFile } from '../lib/types'
+import {
+  ANIM_EXTS,
+  extOf,
+  readErrorMessage,
+  stemOf,
+  type LogEntry,
+  type VDir,
+  type VFile,
+} from '../lib/types'
 import { FolderPicker } from './FolderPicker'
 import {
   GhostButton,
@@ -101,7 +109,8 @@ export function CutterPanel() {
       }
 
       try {
-        const buffer = await file.file.arrayBuffer()
+        const f = await file.getFile()
+        const buffer = await f.arrayBuffer()
         const { frames } = await worker.cut(buffer, mimeFor(file.name))
         for (let f = 0; f < frames.length; f++) {
           const idx = String(f).padStart(3, '0')
@@ -120,7 +129,7 @@ export function CutterPanel() {
           }
         }
       } catch (err) {
-        log('error', `${file.name}: ${err instanceof Error ? err.message : String(err)}`)
+        log('error', `${file.name}: ${readErrorMessage(err)}`)
       }
       setProgress({ done: i + 1, total: files.length })
     }
