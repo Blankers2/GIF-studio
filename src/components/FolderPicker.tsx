@@ -6,7 +6,7 @@ import {
   supportsFSA,
 } from '../lib/fileSystem'
 import type { VDir } from '../lib/types'
-import { SectionLabel } from './ui'
+import { PickerBox, SectionLabel } from './ui'
 
 function countFiles(dir: VDir): number {
   return dir.files.length + dir.subdirs.reduce((n, d) => n + countFiles(d), 0)
@@ -54,7 +54,10 @@ export function FolderPicker({
         )}
       </div>
 
-      <div
+      <PickerBox
+        selected={!!picked}
+        disabled={disabled}
+        dragging={dragging}
         onClick={handlePickClick}
         onDragOver={(e) => {
           e.preventDefault()
@@ -68,37 +71,17 @@ export function FolderPicker({
           const tree = await buildTreeFromDrop(e.dataTransfer.items)
           if (tree) onPick(tree)
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition ${
-          disabled ? 'cursor-not-allowed opacity-40' : ''
-        } ${
-          dragging
-            ? 'border-[var(--color-acid)] bg-[var(--color-acid)]/5'
-            : picked
-              ? 'border-[var(--color-acid)]/40 bg-[var(--color-surface-2)]'
-              : 'border-[var(--color-line)] bg-[var(--color-surface-2)] hover:border-[var(--color-muted)]'
-        }`}
-      >
-        {picked ? (
-          <>
-            <span className="font-mono text-lg font-bold text-[var(--color-acid)]">
-              {picked.name}/
-            </span>
-            <span className="font-mono text-xs text-[var(--color-muted)]">
-              파일 {countFiles(picked)}개
-              {picked.subdirs.length > 0 && ` · 하위 폴더 ${picked.subdirs.length}개`}
-            </span>
-            <span className="mt-1 font-mono text-[11px] text-[var(--color-muted)]">
-              다시 선택하려면 클릭 / 드래그
-            </span>
-          </>
-        ) : (
-          <>
-            <FolderGlyph />
-            <span className="font-mono text-sm text-[var(--color-fg)]">{accentLabel}</span>
-            <span className="font-mono text-[11px] text-[var(--color-muted)]">{hint}</span>
-          </>
-        )}
-      </div>
+        glyph={<FolderGlyph />}
+        primary={picked ? `${picked.name}/` : accentLabel}
+        secondary={
+          picked
+            ? `파일 ${countFiles(picked)}개${
+                picked.subdirs.length > 0 ? ` · 하위 폴더 ${picked.subdirs.length}개` : ''
+              }`
+            : undefined
+        }
+        hint={picked ? '다시 선택하려면 클릭 / 드래그' : hint}
+      />
 
       {/* 폴백: File System Access 미지원 브라우저용 */}
       <input
@@ -122,8 +105,8 @@ export function FolderPicker({
 function FolderGlyph() {
   return (
     <svg
-      width="34"
-      height="34"
+      width="32"
+      height="32"
       viewBox="0 0 24 24"
       fill="none"
       stroke="var(--color-muted)"

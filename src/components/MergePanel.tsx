@@ -112,36 +112,38 @@ export function MergePanel() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
       <div className="space-y-5">
-        <Panel className="p-5">
-          <FolderPicker
-            picked={input}
-            onPick={setInput}
-            disabled={running}
-            accentLabel="이미지 폴더 선택"
-            hint="하위 폴더마다 GIF 1개가 생성됩니다"
-          />
-          {input && (
-            <p className="mt-3 font-mono text-xs text-[var(--color-muted)]">
-              생성 예정 GIF <span className="text-[var(--color-acid)]">{groups.length}</span>개
-            </p>
-          )}
+        <Panel className="space-y-5 p-5">
+          <div>
+            <FolderPicker
+              picked={input}
+              onPick={setInput}
+              disabled={running}
+              accentLabel="이미지 폴더 선택"
+              hint="하위 폴더마다 GIF 1개가 생성됩니다"
+            />
+            {input && (
+              <p className="mt-2 font-mono text-xs text-[var(--color-muted)]">
+                생성 예정 GIF <span className="text-[var(--color-acid)]">{groups.length}</span>개
+              </p>
+            )}
+          </div>
+
+          <div className="border-t border-[var(--color-line)]" />
+
+          <OutputControl target={out} disabled={running} />
         </Panel>
 
-        <Panel className="space-y-4 p-5">
-          <OutputControl target={out} disabled={running} />
-          <div className="space-y-3 border-t border-[var(--color-line)] pt-4">
-            <Toggle
-              checked={skipExisting}
-              onChange={setSkipExisting}
-              label="이미 존재하는 GIF 건너뛰기"
-              hint="같은 이름의 .gif 가 있으면 생성을 생략합니다"
-            />
-            <p className="font-mono text-[11px] leading-relaxed text-[var(--color-muted)]">
-              폴더 안에 원본 .gif 가 있으면 그 프레임 속도(duration)를 그대로 적용합니다. 없으면
-              {' '}
-              {DEFAULT_DURATION}ms 기본값을 사용합니다. (무한 반복)
-            </p>
-          </div>
+        <Panel className="space-y-3 p-5">
+          <Toggle
+            checked={skipExisting}
+            onChange={setSkipExisting}
+            label="이미 존재하는 GIF 건너뛰기"
+            hint="같은 이름의 .gif 가 있으면 생성을 생략합니다"
+          />
+          <p className="font-mono text-[11px] leading-relaxed text-[var(--color-muted)]">
+            폴더 안에 원본 .gif 가 있으면 그 프레임 속도(duration)를 그대로 적용합니다. 없으면{' '}
+            {DEFAULT_DURATION}ms 기본값을 사용합니다. (무한 반복)
+          </p>
         </Panel>
 
         <PrimaryButton

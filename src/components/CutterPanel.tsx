@@ -129,32 +129,35 @@ export function CutterPanel() {
     <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
       {/* 좌: 입력 & 옵션 */}
       <div className="space-y-5">
-        <Panel className="p-5">
-          <FolderPicker
-            picked={input}
-            onPick={setInput}
-            disabled={running}
-            accentLabel="GIF / WebP 폴더 선택"
-            hint="클릭하거나 폴더를 끌어다 놓으세요"
-          />
-          {input && (
-            <p className="mt-3 font-mono text-xs text-[var(--color-muted)]">
-              분할 대상 <span className="text-[var(--color-acid)]">{animFiles.length}</span>개 파일
-              감지됨
-            </p>
-          )}
+        <Panel className="space-y-5 p-5">
+          <div>
+            <FolderPicker
+              picked={input}
+              onPick={setInput}
+              disabled={running}
+              accentLabel="GIF / WebP 폴더 선택"
+              hint="클릭하거나 폴더를 끌어다 놓으세요"
+            />
+            {input && (
+              <p className="mt-2 font-mono text-xs text-[var(--color-muted)]">
+                분할 대상 <span className="text-[var(--color-acid)]">{animFiles.length}</span>개
+                파일 감지됨
+              </p>
+            )}
+          </div>
+
+          <div className="border-t border-[var(--color-line)]" />
+
+          <OutputControl target={out} disabled={running} />
         </Panel>
 
-        <Panel className="space-y-4 p-5">
-          <OutputControl target={out} disabled={running} />
-          <div className="border-t border-[var(--color-line)] pt-4">
-            <Toggle
-              checked={skipExisting}
-              onChange={setSkipExisting}
-              label="이미 처리된 폴더 건너뛰기"
-              hint="동일 이름의 하위 폴더가 있으면 분할을 생략합니다"
-            />
-          </div>
+        <Panel className="p-5">
+          <Toggle
+            checked={skipExisting}
+            onChange={setSkipExisting}
+            label="이미 처리된 폴더 건너뛰기"
+            hint="동일 이름의 하위 폴더가 있으면 분할을 생략합니다"
+          />
         </Panel>
 
         <PrimaryButton

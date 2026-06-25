@@ -1,5 +1,63 @@
-import type { ReactNode } from 'react'
+import type { DragEvent, ReactNode } from 'react'
 import type { LogEntry, LogLevel } from '../lib/types'
+
+/** 입력/출력 폴더가 동일하게 쓰는 큰 점선 박스. */
+export function PickerBox({
+  selected,
+  onClick,
+  disabled,
+  dragging,
+  glyph,
+  primary,
+  secondary,
+  hint,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+}: {
+  selected: boolean
+  onClick?: () => void
+  disabled?: boolean
+  dragging?: boolean
+  glyph?: ReactNode
+  primary: ReactNode
+  secondary?: ReactNode
+  hint?: ReactNode
+  onDragOver?: (e: DragEvent) => void
+  onDragLeave?: (e: DragEvent) => void
+  onDrop?: (e: DragEvent) => void
+}) {
+  return (
+    <div
+      onClick={onClick}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      className={`flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-6 py-7 text-center transition ${
+        onClick ? 'cursor-pointer' : ''
+      } ${disabled ? 'pointer-events-none opacity-40' : ''} ${
+        dragging
+          ? 'border-[var(--color-acid)] bg-[var(--color-acid)]/5'
+          : selected
+            ? 'border-[var(--color-acid)]/40 bg-[var(--color-surface-2)]'
+            : 'border-[var(--color-line)] bg-[var(--color-surface-2)] hover:border-[var(--color-muted)]'
+      }`}
+    >
+      {!selected && glyph}
+      <span
+        className={`font-mono ${
+          selected
+            ? 'text-lg font-bold text-[var(--color-acid)]'
+            : 'text-sm text-[var(--color-fg)]'
+        }`}
+      >
+        {primary}
+      </span>
+      {secondary && <span className="font-mono text-xs text-[var(--color-muted)]">{secondary}</span>}
+      {hint && <span className="font-mono text-[11px] text-[var(--color-muted)]">{hint}</span>}
+    </div>
+  )
+}
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
