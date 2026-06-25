@@ -151,6 +151,8 @@ function sortDir(dir: VDir) {
 
 export interface OutputSink {
   readonly kind: 'folder' | 'zip'
+  /** 폴더 싱크는 선택한 폴더명, ZIP 싱크는 'ZIP' */
+  readonly name: string
   /** path 는 '/' 로 하위 폴더를 구분한다. (예: "GIF_A/frame_000.png") */
   writeFile(path: string, blob: Blob): Promise<void>
   /** 스킵 판단용. 폴더가 비어있지 않은지 / 파일이 존재하는지. */
@@ -177,6 +179,7 @@ export async function createFolderSink(): Promise<OutputSink | null> {
 
   return {
     kind: 'folder',
+    name: root.name,
     async writeFile(path, blob) {
       const parts = path.split('/')
       const fileName = parts.pop()!
@@ -219,6 +222,7 @@ export function createZipSink(): OutputSink {
   const files: Zippable = {}
   return {
     kind: 'zip',
+    name: 'ZIP',
     async writeFile(path, blob) {
       files[path] = new Uint8Array(await blob.arrayBuffer())
     },

@@ -1,18 +1,10 @@
 import { useState } from 'react'
 import { getGifWorker } from '../lib/gifWorker'
-import { createFolderSink, createZipSink, supportsFSA, type OutputSink } from '../lib/fileSystem'
+import { useOutputTarget } from '../lib/useOutputTarget'
 import { IMAGE_EXTS, extOf, readErrorMessage, type LogEntry, type VDir } from '../lib/types'
 import { FolderPicker } from './FolderPicker'
-import {
-  GhostButton,
-  LogList,
-  Panel,
-  PrimaryButton,
-  ProgressBar,
-  SectionLabel,
-  Stat,
-  Toggle,
-} from './ui'
+import { OutputControl } from './OutputControl'
+import { LogList, Panel, PrimaryButton, ProgressBar, SectionLabel, Stat, Toggle } from './ui'
 
 const DEFAULT_DURATION = 33
 
@@ -21,7 +13,7 @@ type Preview = { url: string; label: string }
 export function MergePanel() {
   const [input, setInput] = useState<VDir | null>(null)
   const [skipExisting, setSkipExisting] = useState(true)
-  const [outputMode, setOutputMode] = useState<'folder' | 'zip'>(supportsFSA ? 'folder' : 'zip')
+  const out = useOutputTarget()
   const [running, setRunning] = useState(false)
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [progress, setProgress] = useState({ done: 0, total: 0 })
@@ -43,16 +35,10 @@ export function MergePanel() {
       return
     }
 
-    let sink: OutputSink
-    if (outputMode === 'folder') {
-      const folder = await createFolderSink()
-      if (!folder) {
-        log('error', '출력 폴더가 선택되지 않았습니다.')
-        return
-      }
-      sink = folder
-    } else {
-      sink = createZipSink()
+    const sink = out.resolveSink()
+    if (!sink) {
+      log('error', '출력 폴더를 먼저 선택해 주세요.')
+      return
     }
 
     setRunning(true)
@@ -142,29 +128,7 @@ export function MergePanel() {
         </Panel>
 
         <Panel className="space-y-4 p-5">
-          <SectionLabel>출력 방식</SectionLabel>
-          <div className="flex gap-2">
-            <GhostButton
-              active={outputMode === 'folder'}
-              disabled={running || !supportsFSA}
-              onClick={() => setOutputMode('folder')}
-            >
-              폴더에 저장
-            </GhostButton>
-            <GhostButton
-              active={outputMode === 'zip'}
-              disabled={running}
-              onClick={() => setOutputMode('zip')}
-            >
-              ZIP 다운로드
-            </GhostButton>
-          </div>
-          {!supportsFSA && (
-            <p className="font-mono text-[11px] text-amber-400/80">
-              이 브라우저는 폴더 저장을 지원하지 않습니다. ZIP으로 다운로드됩니다. (Chrome / Edge
-              권장)
-            </p>
-          )}
+          <OutputControl target={out} disabled={running} />
           <div className="space-y-3 border-t border-[var(--color-line)] pt-4">
             <Toggle
               checked={skipExisting}
@@ -180,7 +144,10 @@ export function MergePanel() {
           </div>
         </Panel>
 
-        <PrimaryButton onClick={run} disabled={!input || running || groups.length === 0}>
+        <PrimaryButton
+          onClick={run}
+          disabled={!input || running || groups.length === 0 || !out.ready}
+        >
           {running ? '병합 중…' : '병합 시작'}
         </PrimaryButton>
       </div>
